@@ -1,11 +1,12 @@
 import express from 'express';
-import { criar, listar, atualizar, deletar } from '../controllers/contatoController.js';
+import ContatoController from '../controllers/contatoController.js';
 import auth from '../middlewares/authMiddleware.js';
 
 const router = express.Router();
-router.post('/', auth, criar);
-router.get('/', auth, listar);
-router.put('/:id', auth, atualizar);
-router.delete('/:id', auth, deletar);
+
+router.post('/contatos', ContatoController.criar);
+router.get('/contatos', auth, ContatoController.listar);
+router.put('/contatos/:id', auth, ContatoController.atualizar);
+router.delete('/contatos/:id', auth, ContatoController.deletar);
 
 export default router;
