@@ -1,97 +1,44 @@
-import conexao from '../config/database.js';
+import prisma from '../config/prisma.js';
 
-class ContatoController {
+export const criarContato = async (request, reply) => {
+  try {
+    const contato = await prisma.contato.create({
+      data: { ...request.body, usuario_idusuario: request.user.id },
+    });
+    return reply.status(201).send(contato);
+  } catch (err) {
+    return reply.status(400).send({ error: err.message });
+  }
+};
 
-    listar(req, res) {
-        const sql = "SELECT * FROM contato";
+export const listarContatos = async (request, reply) => {
+  const contatos = await prisma.contato.findMany({
+    where: { usuario_idusuario: request.user.id },
+  });
+  return reply.send(contatos);
+};
 
-        conexao.query(sql, (erro, resultado) => {
-            if (erro) return res.status(500).json(erro);
-            res.json(resultado);
-        });
-    }
+export const atualizarContato = async (request, reply) => {
+  const { id } = request.params;
+  const [updated] = await prisma.contato.updateMany({
+    where: { idcontato: parseInt(id), usuario_idusuario: request.user.id },
+    data: request.body,
+  });
 
-    criar(req, res) {
-        const { 
-            nomecontato, 
-            telefonecontato, 
-            emailcontato, 
-            enderecocontato, 
-            usuario_idusuario 
-        } = req.body;
+  if (updated === 0) {
+    return reply.status(404).send({ error: 'Contato não encontrado ou não pertence ao usuário.' });
+  }
+  return reply.send({ message: 'Atualizado com sucesso' });
+};
 
-        const sql = `
-            INSERT INTO contato 
-            (nomecontato, telefonecontato, emailcontato, enderecocontato, usuario_idusuario)
-            VALUES (?, ?, ?, ?, ?)
-        `;
+export const deletarContato = async (request, reply) => {
+  const { id } = request.params;
+  const deleted = await prisma.contato.deleteMany({
+    where: { idcontato: parseInt(id), usuario_idusuario: request.user.id },
+  });
 
-        conexao.query(
-            sql, 
-            [nomecontato, telefonecontato, emailcontato, enderecocontato, usuario_idusuario], 
-            (erro) => {
-                if (erro) return res.status(500).json(erro);
-                res.json({ mensagem: "Contato criado!" });
-            }
-        );
-    }
-
-    atualizar(req, res) {
-        const { id } = req.params;
-
-        const { 
-            nomecontato, 
-            telefonecontato, 
-            emailcontato, 
-            enderecocontato, 
-            usuario_idusuario 
-        } = req.body;
-
-        const sql = `
-            UPDATE contato 
-            SET 
-                nomecontato = ?, 
-                telefonecontato = ?, 
-                emailcontato = ?, 
-                enderecocontato = ?, 
-                usuario_idusuario = ?
-            WHERE idcontato = ?
-        `;
-
-        conexao.query(
-            sql, 
-            [nomecontato, telefonecontato, emailcontato, enderecocontato, usuario_idusuario, id], 
-            (erro, resultado) => {
-
-                if (erro) return res.status(500).json(erro);
-
-                if (resultado.affectedRows === 0) {
-                    return res.status(404).json({ mensagem: "Contato não encontrado" });
-                }
-
-                res.json({ mensagem: "Contato atualizado com sucesso!" });
-            }
-        );
-    }
-
-    deletar(req, res) {
-        const { id } = req.params;
-
-        const sql = `
-            DELETE FROM contato 
-            WHERE idcontato = ?
-        `;
-
-        conexao.query(sql, [id], (erro, resultado) => {
-            if (erro) return res.status(500).json(erro);
-
-            if (resultado.affectedRows === 0) {
-                return res.status(404).json({ mensagem: "Contato não encontrado" });
-            }
-
-            res.json({ mensagem: "Contato deletado com sucesso!" });
-        });
-    }
-}
-
-export default new ContatoController();
+   if (deleted.count === 0) {
+    return reply.status(404).send({ error: 'Contato não encontrado ou não pertence ao usuário.' });
+  }
+  return reply.code(204).send(); // 204 No Content é mais apropriado para delete
+};

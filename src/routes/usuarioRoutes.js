@@ -1,11 +1,7 @@
-import express from 'express';
-import UsuarioController from '../controllers/usuarioController.js';
+import { listarUsuarios, criarUsuario, login } from '../controllers/usuarioController.js';
 
-const router = express.Router();
-
-router.get('/usuarios', UsuarioController.listar);
-router.post('/usuarios', UsuarioController.criar);
-router.put('/usuarios/:id', UsuarioController.atualizar);
-router.delete('/usuarios/:id', UsuarioController.deletar);
-
-export default router;
+export default async function usuarioRoutes(fastify, options) {
+  fastify.get('/usuarios', listarUsuarios);
+  fastify.post('/usuarios', criarUsuario);
+  fastify.post('/login', login);
+}

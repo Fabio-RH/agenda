@@ -1,12 +1,17 @@
-import express from 'express';
-import ContatoController from '../controllers/contatoController.js';
-import auth from '../middlewares/authMiddleware.js';
+import { criarContato, listarContatos, atualizarContato, deletarContato } from '../controllers/contatoController.js';
 
-const router = express.Router();
+export default async function contatoRoutes(fastify, options) {
+    // Adiciona um "hook" que será executado para todas as rotas deste arquivo
+    fastify.addHook('onRequest', async (request, reply) => {
+        try {
+            await request.jwtVerify();
+        } catch (err) {
+            reply.send(err);
+        }
+    });
 
-router.post('/contatos', ContatoController.criar);
-router.get('/contatos', auth, ContatoController.listar);
-router.put('/contatos/:id', auth, ContatoController.atualizar);
-router.delete('/contatos/:id', auth, ContatoController.deletar);
-
-export default router;
+  fastify.post('/contatos', criarContato);
+  fastify.get('/contatos', listarContatos);
+  fastify.put('/contatos/:id', atualizarContato);
+  fastify.delete('/contatos/:id', deletarContato);
+}
