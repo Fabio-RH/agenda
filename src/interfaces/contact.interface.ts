@@ -3,6 +3,7 @@ export interface Contact {
   name: string;
   email: string;
   phone: string;
+  address?: string;
   userId: string;
   createdAt?: Date;
   updatedAt?: Date;
@@ -12,6 +13,7 @@ export interface ContactCreate {
   name: string;
   email: string;
   phone: string;
+  address?: string;
   userEmail: string;
 }
 
@@ -19,6 +21,7 @@ export interface ContactCreateData {
   name: string;
   email: string;
   phone: string;
+  address?: string;
   userId: string;
 }
 

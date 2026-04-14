@@ -16,6 +16,7 @@ export class UserUseCase {
     const usuario = await this.userRepository.create({
       name: data.name,
       email: data.email,
+      password: data.password,
     });
 
     return usuario;

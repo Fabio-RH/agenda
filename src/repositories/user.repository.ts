@@ -7,7 +7,7 @@ export class UserRepositoryPrisma implements userRepository {
       data: {
         nomeusuario: data.name,
         emailusuario: data.email,
-        usuariosenha: '', // Será preenchido no usecase
+        usuariosenha: data.password || '',
       },
     });
 

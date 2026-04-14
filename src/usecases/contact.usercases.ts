@@ -23,7 +23,7 @@ export class ContactUseCase {
    * Ele recebe um objeto do tipo ContactCreate, que contém os dados necessários para criar um contato
    * (como nome, email, telefone e o email do usuário ao qual o contato pertence).
    */
-  async create({ name, email, phone, userEmail }: ContactCreate): Promise<Contact> {
+  async create({ name, email, phone, address, userEmail }: ContactCreate): Promise<Contact> {
     // 1. Validar se o usuário (dono do contato) existe
     // Nota: No userRepository o método está escrito como 'findbyEmail'
     const user = await this.userRepository.findbyEmail(userEmail);
@@ -50,6 +50,7 @@ export class ContactUseCase {
       name,
       email,
       phone,
+      address,
       userId: user.id,
     });
 
@@ -82,14 +83,17 @@ export class ContactUseCase {
    * Se o contato for encontrado, o método deve chamar o repositório de contatos para realizar a atualização
    * e retornar o contato atualizado.
    */
-  async updateContact({ id, name, email, phone }: Contact): Promise<Contact> {
-    const data = {
+  async updateContact({ id, name, email, phone, address }: Contact): Promise<Contact> {
+    const contact = await this.contactRepository.updateContact({
       id,
       name,
       email,
       phone,
-    };
-    return {} as Contact; // Retorna um objeto vazio apenas para satisfazer o tipo de retorno, a implementação real deve ser feita posteriormente.
+      address,
+      userId: '', // O ID do usuário não é alterado na atualização
+    });
+
+    return contact;
   }
 
   async delete(id: string): Promise<boolean> {

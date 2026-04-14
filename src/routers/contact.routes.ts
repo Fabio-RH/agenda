@@ -34,7 +34,7 @@ export async function contactRoutes(fastify: FastifyInstance) {
    * Rota para criação de um novo contato
    */
   fastify.post<{ Body: ContactCreate }>('/', async (request, reply) => {
-    const { name, email, phone } = request.body;
+    const { name, email, phone, address } = request.body;
     const userEmail = request.headers['email'] as string;
 
     try {
@@ -42,6 +42,7 @@ export async function contactRoutes(fastify: FastifyInstance) {
         name,
         email,
         phone,
+        address,
         userEmail,
       });
 
@@ -70,11 +71,17 @@ export async function contactRoutes(fastify: FastifyInstance) {
     '/:id',
     async (request, reply) => {
       const { id } = request.params as { id: string };
-      const { name, email, phone } = request.body;
-      const userEmail = request.headers['email'] as string;
+      const { name, email, phone, address } = request.body;
 
       try {
-        const data = await contactUseCase.updateContact({ id, name, email, phone, userId: userEmail } as any);
+        const data = await contactUseCase.updateContact({
+          id,
+          name,
+          email,
+          phone,
+          address,
+          userId: '',
+        });
         return reply.send(data);
       } catch (error) {
         reply.send(error);

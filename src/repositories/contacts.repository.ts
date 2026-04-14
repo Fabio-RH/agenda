@@ -8,6 +8,7 @@ export class ContactRepositoryPrisma implements ContactRepository {
         nomecontato: data.name,
         emailcontato: data.email,
         telefonecontato: data.phone,
+        enderecocontato: data.address,
         usuario_idusuario: parseInt(data.userId),
       },
     });
@@ -17,6 +18,7 @@ export class ContactRepositoryPrisma implements ContactRepository {
       name: result.nomecontato,
       email: result.emailcontato || '',
       phone: result.telefonecontato || '',
+      address: result.enderecocontato || undefined,
       userId: result.usuario_idusuario.toString(),
       createdAt: result.data_criacao || undefined,
       updatedAt: result.data_atualizacao || undefined,
@@ -39,6 +41,7 @@ export class ContactRepositoryPrisma implements ContactRepository {
       name: result.nomecontato,
       email: result.emailcontato || '',
       phone: result.telefonecontato || '',
+      address: result.enderecocontato || undefined,
       userId: result.usuario_idusuario.toString(),
       createdAt: result.data_criacao || undefined,
       updatedAt: result.data_atualizacao || undefined,
@@ -57,19 +60,21 @@ export class ContactRepositoryPrisma implements ContactRepository {
       name: contact.nomecontato,
       email: contact.emailcontato || '',
       phone: contact.telefonecontato || '',
+      address: contact.enderecocontato || undefined,
       userId: contact.usuario_idusuario.toString(),
       createdAt: contact.data_criacao || undefined,
       updatedAt: contact.data_atualizacao || undefined,
     }));
   }
 
-  async updateContact({ id, name, email, phone }: Contact): Promise<Contact> {
+  async updateContact({ id, name, email, phone, address }: Contact): Promise<Contact> {
     const result = await prisma.contato.update({
       where: { idcontato: parseInt(id) },
       data: {
         nomecontato: name,
         emailcontato: email,
         telefonecontato: phone,
+        enderecocontato: address,
       },
     });
 
@@ -78,6 +83,7 @@ export class ContactRepositoryPrisma implements ContactRepository {
       name: result.nomecontato,
       email: result.emailcontato || '',
       phone: result.telefonecontato || '',
+      address: result.enderecocontato || undefined,
       userId: result.usuario_idusuario.toString(),
       createdAt: result.data_criacao || undefined,
       updatedAt: result.data_atualizacao || undefined,
